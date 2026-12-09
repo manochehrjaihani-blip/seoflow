@@ -740,10 +740,16 @@
 
             rec.onerror = (event) => {
                 stopRecordingUI();
-                if (event.error === 'not-allowed') {
+                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+                if (isIOS) {
+                    const input = document.getElementById('task-input');
+                    input.focus();
+                    showToast('در آیفون، از آیکون میکروفونِ پایینِ کیبورد برای تایپ صوتی فارسی استفاده کنید.', 'info');
+                } else if (event.error === 'not-allowed') {
                     showToast('دسترسی به میکروفون داده نشد. لطفاً در تنظیمات مرورگر اجازه دهید.', 'error');
                 } else {
-                    showToast('خطا در تشخیص صدا. لطفاً دوباره تلاش کنید.', 'error');
+                    showToast('تایپ صوتی مرورگر در دسترس نیست؛ از میکروفون کیبورد گوشی استفاده کنید.', 'info');
+                    document.getElementById('task-input').focus();
                 }
             };
 
