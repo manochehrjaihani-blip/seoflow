@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEO Flow | دستیار برنامه‌ریزی متخصص سئو</title>
+    <!-- فونت وزیرمتن برای خوانایی عالی فارسی -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <!-- آیکون‌های FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* انیمیشن پالس برای دکمه ضبط صدا */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            80%, 100% { transform: scale(1.6); opacity: 0; }
+        }
+        .recording-pulse::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            background-color: #ef4444;
+            animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+            z-index: -1;
+        }
+        /* اسکرول‌بار سفارشی */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-200 min-h-screen pb-24 md:pb-8">
+
+    <!-- هدر اپلیکیشن -->
+    <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3">
+        <div class="max-w-5xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+                    <i class="fa-solid fa-chart-line text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight">SEO Flow</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400" id="current-date-display">امروز</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- نشانگر وضعیت همگام‌سازی ابری -->
+                <div id="sync-status" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-medium text-slate-500 dark:text-slate-400" title="وضعیت همگام‌سازی بین دستگاه‌ها">
+                    <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span id="sync-text" class="hidden sm:inline">در حال اتصال...</span>
+                </div>
+                <!-- دکمه اتصال دستگاه دوم (گوشی/لپ‌تاپ) -->
+                <button onclick="openSyncModal()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 hover:text-indigo-600 transition" title="همگام‌سازی با گوشی و لپ‌تاپ">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                </button>
+                <!-- دکمه فعال‌سازی نوتیفیکیشن -->
+                <button id="notif-btn" onclick="requestNotificationPermission()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 hover:text-indigo-600 transition relative" title="فعال‌سازی نوتیفیکیشن">
+                    <i class="fa-solid fa-bell"></i>
+                    <span id="notif-badge" class="hidden absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full"></span>
+                </button>
+                <!-- دکمه تغییر تم تاریک/روشن -->
+                <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 hover:text-indigo-600 transition" title="تغییر تم">
+                    <i class="fa-solid fa-moon dark:hidden"></i>
+                    <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- کانتینر اصلی -->
+    <main class="max-w-5xl mx-auto px-4 pt-5 space-y-6">
+
+        <!-- نوار ابزار افزودن سریع (متنی + صوتی) -->
+        <section class="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-700/80">
+            <div class="flex flex-col md:flex-row gap-3">
+                <!-- ورودی عنوان کار + دکمه ویس -->
+                <div class="relative flex-1 flex items-center">
+                    <input type="text" id="task-input" placeholder="کار سئو جدید (مثلاً: بررسی خطاهای 404 در سرچ کنسول)..." 
+                        class="w-full bg-slate-100 dark:bg-slate-900/70 border border-transparent focus:border-indigo-500 rounded-xl py-3 pr-4 pl-12 text-sm outline-none transition">
+                    
+                    <!-- دکمه ضبط ویس -->
+                    <button id="voice-btn" onclick="toggleVoiceInput()" type="button"
+                        class="absolute left-2 w-9 h-9 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600 hover:text-white flex items-center justify-center transition z-10"
+                        title="ثبت کار با صدای فارسی">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+                </div>
+
+                <!-- انتخاب پروژه / سایت -->
+                <div class="grid grid-cols-2 sm:flex gap-2">
+                    <select id="project-select" class="bg-slate-100 dark:bg-slate-900/70 rounded-xl px-3 py-2.5 text-xs sm:text-sm outline-none border border-transparent focus:border-indigo-500">
+                        <!-- گزینه‌ها با جاوااسکریپت پر می‌شوند -->
+                    </select>
+
+                    <!-- دسته‌بندی سئو -->
+                    <select id="category-select" class="bg-slate-100 dark:bg-slate-900/70 rounded-xl px-3 py-2.5 text-xs sm:text-sm outline-none border border-transparent focus:border-indigo-500">
+                        <option value="technical">⚙️ سئو تکنیکال</option>
+                        <option value="content">✍️ استراتژی و محتوا</option>
+                        <option value="offpage">🔗 لینک‌سازی و رپورتاژ</option>
+                        <option value="analysis">📊 آنالیز و سرچ کنسول</option>
+                        <option value="report">📈 گزارش سئو</option>
+                        <option value="proposal">📝 پروپوزال</option>
+                        <option value="personal">🏠 کار شخصی</option>
+                        <option value="meeting">📞 جلسه / پیگیری</option>
+                    </select>
+
+                    <!-- انتخاب هفته -->
+                    <select id="week-select" class="bg-slate-100 dark:bg-slate-900/70 rounded-xl px-3 py-2.5 text-xs sm:text-sm outline-none border border-transparent focus:border-indigo-500">
+                        <option value="current">این هفته</option>
+                        <option value="next">هفته آینده</option>
+                    </select>
+
+                    <!-- روز هفته -->
+                    <select id="day-select" class="bg-slate-100 dark:bg-slate-900/70 rounded-xl px-3 py-2.5 text-xs sm:text-sm outline-none border border-transparent focus:border-indigo-500">
+                        <option value="شنبه">شنبه</option>
+                        <option value="یکشنبه">یکشنبه</option>
+                        <option value="دوشنبه">دوشنبه</option>
+                        <option value="سه‌شنبه">سه‌شنبه</option>
+                        <option value="چهارشنبه">چهارشنبه</option>
+                        <option value="پنج‌شنبه">پنج‌شنبه (بافر)</option>
+                        <option value="جمعه">جمعه</option>
+                    </select>
+
+                    <!-- ساعت یادآور -->
+                    <input type="time" id="time-input" class="bg-slate-100 dark:bg-slate-900/70 rounded-xl px-3 py-2.5 text-xs sm:text-sm outline-none border border-transparent focus:border-indigo-500" title="ساعت نوتیفیکیشن">
+                </div>
+
+                <!-- دکمه ثبت -->
+                <button onclick="addTask()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl px-5 py-3 text-sm shadow-md shadow-indigo-500/20 transition flex items-center justify-center gap-2 shrink-0">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>افزودن</span>
+                </button>
+            </div>
+
+            <!-- نوار وضعیت ضبط صدا -->
+            <div id="voice-status" class="hidden mt-3 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 flex items-center justify-between text-xs text-rose-600 dark:text-rose-400">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+                    <span>در حال گوش دادن... لطفاً کار مورد نظر را به فارسی بگویید.</span>
+                </div>
+                <button onclick="toggleVoiceInput()" class="underline font-bold">توقف</button>
+            </div>
+        </section>
+
+        <!-- تب‌های ناوبری (نمای امروز / برنامه هفتگی / مدیریت سایت‌ها / چک‌لیست روتین سئو) -->
+        <nav class="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+            <button onclick="switchTab('today')" id="tab-today" class="tab-btn active px-4 py-2.5 rounded-xl text-sm font-medium bg-indigo-600 text-white shadow-sm transition whitespace-nowrap flex items-center gap-2">
+                <i class="fa-solid fa-bolt"></i>
+                <span>کارهای امروز و ۳ هدف طلایی</span>
+            </button>
+            <button onclick="switchTab('weekly')" id="tab-weekly" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-medium bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition whitespace-nowrap flex items-center gap-2">
+                <i class="fa-solid fa-calendar-week"></i>
+                <span>برنامه هفتگی</span>
+            </button>
+            <button onclick="switchTab('projects')" id="tab-projects" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-medium bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition whitespace-nowrap flex items-center gap-2">
+                <i class="fa-solid fa-globe"></i>
+                <span>سایت‌ها و پروژه‌ها</span>
+            </button>
+            <button onclick="switchTab('routines')" id="tab-routines" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-medium bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition whitespace-nowrap flex items-center gap-2">
+                <i class="fa-solid fa-list-check"></i>
+                <span>روتین‌های سئو</span>
+            </button>
+        </nav>
+
+        <!-- ================= بخش ۱: نمای امروز ================= -->
+        <div id="view-today" class="space-y-6">
+            <!-- بخش ۳ کار طلایی امروز -->
+            <div class="bg-gradient-to-br from-amber-50 to-orange-50/60 dark:from-amber-950/30 dark:to-slate-800 rounded-2xl p-5 border border-amber-200/80 dark:border-amber-800/40">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center shadow-sm">
+                            <i class="fa-solid fa-star"></i>
+                        </span>
+                        <div>
+                            <h2 class="font-bold text-base text-slate-800 dark:text-slate-100">۳ کار طلایی و حیاتی امروز</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">مهم‌ترین کارهایی که بیشترین تاثیر را روی رتبه و رشد سایت‌ها دارند</p>
+                        </div>
+                    </div>
+                    <span id="golden-count" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">۰ از ۳</span>
+                </div>
+                <div id="golden-tasks-list" class="space-y-2.5">
+                    <!-- تسک‌های ستاره‌دار اینجا رندر می‌شوند -->
+                </div>
+            </div>
+
+            <!-- فیلتر سریع بر اساس سایت -->
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <span>لیست کارهای امروز</span>
+                    <span id="today-day-badge" class="text-xs font-normal px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300"></span>
+                </h3>
+                <div class="flex items-center gap-2">
+                    <select id="filter-project" onchange="renderAll()" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs outline-none">
+                        <option value="all">همه سایت‌ها</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- لیست کارهای امروز -->
+            <div id="today-tasks-list" class="space-y-2.5">
+                <!-- تسک‌های امروز اینجا رندر می‌شوند -->
+            </div>
+        </div>
+
+        <!-- ================= بخش ۲: نمای برنامه هفتگی ================= -->
+        <div id="view-weekly" class="hidden space-y-4">
+            <div class="bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 rounded-2xl p-4 flex items-center justify-between flex-wrap gap-3">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <div class="bg-white dark:bg-slate-800 p-1 rounded-xl border border-indigo-200/60 dark:border-slate-700 flex items-center gap-1">
+                        <button onclick="setWeeklyViewFilter('current')" id="week-tab-current" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">این هفته</button>
+                        <button onclick="setWeeklyViewFilter('next')" id="week-tab-next" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">هفته آینده</button>
+                    </div>
+                    <span class="text-xs text-indigo-900 dark:text-indigo-200 hidden sm:inline">
+                        <i class="fa-solid fa-circle-info ml-1 text-indigo-600"></i>
+                        <strong>قانون بافر:</strong> پنج‌شنبه‌ها برای کارهای عقب‌مانده و گزارش هفتگی.
+                    </span>
+                </div>
+                <button onclick="clearCompletedWeekly()" class="text-xs bg-white dark:bg-slate-800 text-rose-600 px-3 py-1.5 rounded-lg shadow-sm hover:bg-rose-50 transition">
+                    پاکسازی انجام‌شده‌ها
+                </button>
+            </div>
+
+            <div id="weekly-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- کارت‌های روزهای هفته اینجا رندر می‌شوند -->
+            </div>
+        </div>
+
+        <!-- ================= بخش ۳: مدیریت سایت‌ها و پروژه‌ها ================= -->
+        <div id="view-projects" class="hidden space-y-5">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700">
+                <h2 class="font-bold text-base mb-3" id="project-form-title">افزودن سایت / پروژه جدید</h2>
+                <input type="hidden" id="edit-project-id" value="">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input type="text" id="new-project-name" placeholder="نام سایت (مثلاً: دیجی‌مارکت)" class="bg-slate-100 dark:bg-slate-900 rounded-xl px-3.5 py-2.5 text-sm outline-none border border-transparent focus:border-indigo-500">
+                    <input type="text" id="new-project-goal" placeholder="هدف سئو این ماه (مثلاً: افزایش ۳۰٪ ورودی ارگانیک)" class="bg-slate-100 dark:bg-slate-900 rounded-xl px-3.5 py-2.5 text-sm outline-none border border-transparent focus:border-indigo-500">
+                    <div class="flex gap-2">
+                        <button onclick="saveProject()" id="save-project-btn" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-4 py-2.5 text-sm font-medium transition">
+                            ثبت پروژه جدید
+                        </button>
+                        <button onclick="cancelEditProject()" id="cancel-edit-btn" class="hidden bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+                            انصراف
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="projects-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- کارت پروژه‌ها اینجا رندر می‌شوند -->
+            </div>
+        </div>
+
+        <!-- ================= بخش ۴: چک‌لیست روتین‌های سئو ================= -->
+        <div id="view-routines" class="hidden space-y-4">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700">
+                <h2 class="font-bold text-base mb-1">چک‌لیست آماده کارهای تکرارشونده سئو</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">با زدن دکمه «ارسال به برنامه امروز»، هر کدام از این روتین‌ها مستقیماً به لیست کارهای امروزتان اضافه می‌شود.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="routines-container">
+                    <!-- روتین‌ها با JS رندر می‌شوند -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- سیستم نمایش پیام (Toast Notification) به جای alert -->
+    <div id="toast-container" class="fixed bottom-5 left-5 right-5 md:right-auto md:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- مودال ویرایش تسک -->
+    <div id="edit-task-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-700 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-indigo-600"></i>
+                    <span>ویرایش کار</span>
+                </h3>
+                <button onclick="closeEditTaskModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <input type="hidden" id="edit-task-id">
+
+            <div class="space-y-3">
+                <div>
+                    <label class="text-xs text-slate-500 block mb-1">عنوان کار:</label>
+                    <input type="text" id="edit-task-title" class="w-full bg-slate-100 dark:bg-slate-900 border border-transparent focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-xs text-slate-500 block mb-1">پروژه / بخش:</label>
+                        <select id="edit-task-project" class="w-full bg-slate-100 dark:bg-slate-900 rounded-xl px-3 py-2.5 text-xs outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-500 block mb-1">دسته‌بندی:</label>
+                        <select id="edit-task-category" class="w-full bg-slate-100 dark:bg-slate-900 rounded-xl px-3 py-2.5 text-xs outline-none">
+                            <option value="technical">⚙️ سئو تکنیکال</option>
+                            <option value="content">✍️ استراتژی و محتوا</option>
+                            <option value="offpage">🔗 لینک‌سازی و رپورتاژ</option>
+                            <option value="analysis">📊 آنالیز و سرچ کنسول</option>
+                            <option value="report">📈 گزارش سئو</option>
+                            <option value="proposal">📝 پروپوزال</option>
+                            <option value="personal">🏠 کار شخصی</option>
+                            <option value="meeting">📞 جلسه / پیگیری</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="text-xs text-slate-500 block mb-1">هفته:</label>
+                        <select id="edit-task-week" class="w-full bg-slate-100 dark:bg-slate-900 rounded-xl px-3 py-2.5 text-xs outline-none">
+                            <option value="current">این هفته</option>
+                            <option value="next">هفته آینده</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-500 block mb-1">روز هفته:</label>
+                        <select id="edit-task-day" class="w-full bg-slate-100 dark:bg-slate-900 rounded-xl px-3 py-2.5 text-xs outline-none">
+                            <option value="شنبه">شنبه</option>
+                            <option value="یکشنبه">یکشنبه</option>
+                            <option value="دوشنبه">دوشنبه</option>
+                            <option value="سه‌شنبه">سه‌شنبه</option>
+                            <option value="چهارشنبه">چهارشنبه</option>
+                            <option value="پنج‌شنبه">پنج‌شنبه</option>
+                            <option value="جمعه">جمعه</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-500 block mb-1">ساعت یادآور:</label>
+                        <input type="time" id="edit-task-time" class="w-full bg-slate-100 dark:bg-slate-900 rounded-xl px-2.5 py-2 text-xs outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button onclick="closeEditTaskModal()" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition">
+                    انصراف
+                </button>
+                <button onclick="saveEditedTask()" class="px-5 py-2 rounded-xl text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+                    ذخیره تغییرات
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال همگام‌سازی بین گوشی و لپ‌تاپ -->
+    <div id="sync-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-700 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-rotate text-indigo-600"></i>
+                    <span>همگام‌سازی بین گوشی و لپ‌تاپ</span>
+                </h3>
+                <button onclick="closeSyncModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                برای اینکه کارها و پروژه‌های شما در گوشی و لپ‌تاپ یکسان باشند، از <strong>کد همگام‌سازی (Sync ID)</strong> استفاده کنید. کافی است کد زیر را در دستگاه دوم وارد کنید تا اطلاعات به صورت زنده به هم متصل شوند:
+            </p>
+
+            <div class="bg-slate-100 dark:bg-slate-900 p-3 rounded-xl space-y-2">
+                <label class="text-[11px] text-slate-500 block">کد همگام‌سازی فعلی این دستگاه:</label>
+                <div class="flex items-center gap-2">
+                    <input type="text" id="current-sync-id" readonly class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-left dir-ltr select-all outline-none">
+                    <button onclick="copySyncId()" class="shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-xs font-medium transition">
+                        کپی
+                    </button>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-200 dark:border-slate-700 pt-3 space-y-2">
+                <label class="text-xs font-medium block">اتصال به دستگاه دیگر (وارد کردن کد):</label>
+                <div class="flex items-center gap-2">
+                    <input type="text" id="target-sync-id" placeholder="کد دستگاه دیگر را اینجا وارد کنید..." class="w-full bg-slate-100 dark:bg-slate-900 border border-transparent focus:border-indigo-500 rounded-lg px-3 py-2 text-xs font-mono text-left dir-ltr outline-none">
+                    <button onclick="connectToSyncId()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-medium transition">
+                        اتصال
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ================= داده‌ها و وضعیت اولیه برنامه =================
+        const DAYS_OF_WEEK = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
+        
+        function getTodayPersianDay() {
+            const jsDay = new Date().getDay();
+            const map = { 6: 'شنبه', 0: 'یکشنبه', 1: 'دوشنبه', 2: 'سه‌شنبه', 3: 'چهارشنبه', 4: 'پنج‌شنبه', 5: 'جمعه' };
+            return map[jsDay] || 'شنبه';
+        }
+
+        const TODAY_DAY = getTodayPersianDay();
+
+        const SEO_ROUTINES = [
+            { title: 'بررسی خطاهای ایندکس و کاوریج در Google Search Console', category: 'technical' },
+            { title: 'آنالیز افت یا رشد ناگهانی کلمات کلیدی اصلی (24 ساعت گذشته)', category: 'analysis' },
+            { title: 'تدوین و ارسال گزارش عملکرد هفتگی/ماهانه سئو برای کارفرما', category: 'report' },
+            { title: 'تحقیق کلمات کلیدی اولیه و تدوین پروپوزال سئو برای پروژه جدید', category: 'proposal' },
+            { title: 'بررسی سرعت صفحات (Core Web Vitals) و بهینه‌سازی تصاویر', category: 'technical' },
+            { title: 'تحقیق کلمات کلیدی و تدوین بریف محتوایی برای نویسنده', category: 'content' },
+            { title: 'بازبینی و آپدیت محتواهای قدیمی که افت رتبه داشته‌اند', category: 'content' },
+            { title: 'بررسی وضعیت بک‌لینک‌های جدید و پیگیری انتشار رپورتاژها', category: 'offpage' },
+            { title: 'لینک‌سازی داخلی برای مقالات جدید منتشر شده', category: 'content' },
+            { title: 'تحلیل رقبا در SERP برای کلمات کلیدی پول‌ساز', category: 'analysis' }
+        ];
+
+        const DEFAULT_STATE = {
+            projects: [
+                { id: 'p1', name: 'سایت اصلی (فروشگاهی)', goal: 'رسیدن به لینک ۱ در ۵ کلمه کلیدی اصلی و رفع خطاهای تکنیکال', color: 'indigo' },
+                { id: 'p2', name: 'وبلاگ تخصصی', goal: 'انتشار ۱۲ مقاله خوشه‌ای (Cluster) در ماه', color: 'emerald' },
+                { id: 'p3', name: 'پروژه فریلنسری / مشاوره', goal: 'تدوین استراتژی سئو و گزارش ماهانه', color: 'amber' },
+                { id: 'p_personal', name: 'کارهای شخصی و روزمره', goal: 'مدیریت امور شخصی، ورزش، مطالعه و کارهای غیرکاری', color: 'rose' }
+            ],
+            tasks: [
+                {
+                    id: 't1',
+                    title: 'بررسی ارورهای 404 و ریدایرکت‌های جدید در سرچ کنسول',
+                    projectId: 'p1',
+                    category: 'technical',
+                    week: 'current',
+                    day: TODAY_DAY,
+                    time: '10:00',
+                    isGolden: true,
+                    completed: false,
+                    notified: false
+                },
+                {
+                    id: 't2',
+                    title: 'تدوین بریف محتوایی برای ۳ مقاله کلاستر جدید',
+                    projectId: 'p2',
+                    category: 'content',
+                    week: 'current',
+                    day: TODAY_DAY,
+                    time: '12:30',
+                    isGolden: true,
+                    completed: false,
+                    notified: false
+                },
+                {
+                    id: 't3',
+                    title: 'آماده‌سازی گزارش ماهانه سئو و تحلیل رشد ترافیک',
+                    projectId: 'p1',
+                    category: 'report',
+                    week: 'current',
+                    day: TODAY_DAY,
+                    time: '16:00',
+                    isGolden: false,
+                    completed: false,
+                    notified: false
+                }
+            ]
+        };
+
+        // بارگذاری از حافظه محلی برای سرعت و پشتیبانی آفلاین
+        let savedLocal = localStorage.getItem('seo_flow_backup');
+        let appState = savedLocal ? JSON.parse(savedLocal) : JSON.parse(JSON.stringify(DEFAULT_STATE));
+        
+        // اطمینان از وجود بخش کارهای شخصی و فیلد هفته در داده‌های قبلی کاربر
+        if (!appState.projects.some(p => p.id === 'p_personal')) {
+            appState.projects.push({ id: 'p_personal', name: 'کارهای شخصی و روزمره', goal: 'مدیریت امور شخصی، ورزش، مطالعه و کارهای غیرکاری', color: 'rose' });
+        }
+        appState.tasks.forEach(t => {
+            if (!t.week) t.week = 'current';
+        });
+
+        let weeklyViewFilter = 'current';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let activeSyncId = null;
+        let unsubscribeSnapshot = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        // ================= راه‌اندازی فضای ابری و همگام‌سازی زنده =================
+        async function initCloudSync() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    updateSyncUI('offline', 'ذخیره محلی');
+                    return;
+                }
+
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                currentUser = auth.currentUser;
+                if (!currentUser) {
+                    updateSyncUI('offline', 'خطای احراز هویت');
+                    return;
+                }
+
+                const urlParams = new URLSearchParams(window.location.search);
+                const urlSyncId = urlParams.get('sync') || localStorage.getItem('seo_flow_sync_id');
+                activeSyncId = urlSyncId || currentUser.uid;
+                localStorage.setItem('seo_flow_sync_id', activeSyncId);
+
+                document.getElementById('current-sync-id').value = activeSyncId;
+                subscribeToWorkspace(activeSyncId);
+            } catch (error) {
+                console.error('Cloud Sync Error:', error);
+                updateSyncUI('offline', 'ذخیره محلی');
+            }
+        }
+
+        function subscribeToWorkspace(syncId) {
+            if (!db || !currentUser) return;
+            if (unsubscribeSnapshot) unsubscribeSnapshot();
+
+            updateSyncUI('syncing', 'در حال همگام‌سازی...');
+            const workspaceRef = doc(db, 'artifacts', appId, 'public', 'data', 'seo_workspaces', syncId);
+
+            unsubscribeSnapshot = onSnapshot(workspaceRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    if (data.projects && data.tasks) {
+                        appState = {
+                            projects: data.projects,
+                            tasks: data.tasks
+                        };
+                        localStorage.setItem('seo_flow_backup', JSON.stringify(appState));
+                        populateProjectDropdowns();
+                        renderAll();
+                    }
+                } else {
+                    saveState();
+                }
+                updateSyncUI('online', 'همگام‌سازی زنده');
+            }, (error) => {
+                console.error('Snapshot error:', error);
+                updateSyncUI('offline', 'خطای همگام‌سازی');
+            });
+        }
+
+        async function saveState() {
+            // ذخیره هم‌زمان در حافظه دستگاه و ابر
+            localStorage.setItem('seo_flow_backup', JSON.stringify(appState));
+            
+            if (!db || !currentUser || !activeSyncId) return;
+            try {
+                updateSyncUI('syncing', 'در حال ذخیره...');
+                const workspaceRef = doc(db, 'artifacts', appId, 'public', 'data', 'seo_workspaces', activeSyncId);
+                await setDoc(workspaceRef, {
+                    projects: appState.projects,
+                    tasks: appState.tasks,
+                    updatedAt: Date.now()
+                });
+                updateSyncUI('online', 'همگام‌سازی زنده');
+            } catch (error) {
+                console.error('Save error:', error);
+                updateSyncUI('offline', 'ذخیره محلی');
+            }
+        }
+
+        function updateSyncUI(status, text) {
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-text');
+            if (!dot || !label) return;
+
+            dot.classList.remove('bg-amber-400', 'bg-emerald-500', 'bg-rose-500', 'animate-pulse');
+            if (status === 'online') {
+                dot.classList.add('bg-emerald-500');
+            } else if (status === 'syncing') {
+                dot.classList.add('bg-amber-400', 'animate-pulse');
+            } else {
+                dot.classList.add('bg-rose-500');
+            }
+            label.textContent = text;
+        }
+
+        window.openSyncModal = function() {
+            document.getElementById('sync-modal').classList.remove('hidden');
+        };
+
+        window.closeSyncModal = function() {
+            document.getElementById('sync-modal').classList.add('hidden');
+        };
+
+        window.copySyncId = function() {
+            const input = document.getElementById('current-sync-id');
+            input.select();
+            input.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            showToast('کد همگام‌سازی کپی شد! آن را در دستگاه دوم وارد کنید.', 'success');
+        };
+
+        window.connectToSyncId = function() {
+            const targetId = document.getElementById('target-sync-id').value.trim();
+            if (!targetId) {
+                showToast('لطفاً کد همگام‌سازی دستگاه دیگر را وارد کنید.', 'error');
+                return;
+            }
+            activeSyncId = targetId;
+            localStorage.setItem('seo_flow_sync_id', activeSyncId);
+            document.getElementById('current-sync-id').value = activeSyncId;
+            document.getElementById('target-sync-id').value = '';
+            
+            const newUrl = `${window.location.pathname}?sync=${encodeURIComponent(activeSyncId)}`;
+            window.history.replaceState({}, '', newUrl);
+
+            subscribeToWorkspace(activeSyncId);
+            closeSyncModal();
+            showToast('اتصال به دستگاه دوم برقرار شد! اطلاعات بارگذاری شدند.', 'success');
+        };
+
+        // ================= سیستم نمایش پیام (Toast) =================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 dark:bg-slate-700 text-white'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center justify-between gap-2 transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ================= مقداردهی اولیه صفحه =================
+        window.onload = function() {
+            try {
+                const persianDate = new Intl.DateTimeFormat('fa-IR', { 
+                    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+                }).format(new Date());
+                document.getElementById('current-date-display').textContent = persianDate;
+            } catch (e) {
+                document.getElementById('current-date-display').textContent = `امروز: ${TODAY_DAY}`;
+            }
+
+            document.getElementById('today-day-badge').textContent = TODAY_DAY;
+            document.getElementById('day-select').value = TODAY_DAY;
+
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+            }
+
+            updateNotifBadge();
+            populateProjectDropdowns();
+            renderRoutines();
+            renderAll();
+            initCloudSync();
+
+            setInterval(checkTaskReminders, 20000);
+        };
+
+        // ================= سیستم تشخیص گفتار فارسی (Voice Input) =================
+        let recognition = null;
+        let isRecording = false;
+
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) return null;
+
+            const rec = new SpeechRecognition();
+            rec.lang = 'fa-IR';
+            rec.continuous = false;
+            rec.interimResults = true;
+
+            rec.onstart = () => {
+                isRecording = true;
+                document.getElementById('voice-btn').classList.add('bg-rose-600', 'text-white', 'recording-pulse');
+                document.getElementById('voice-btn').classList.remove('bg-indigo-100', 'text-indigo-600');
+                document.getElementById('voice-status').classList.remove('hidden');
+            };
+
+            rec.onresult = (event) => {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                document.getElementById('task-input').value = transcript;
+            };
+
+            rec.onerror = (event) => {
+                stopRecordingUI();
+                if (event.error === 'not-allowed') {
+                    showToast('دسترسی به میکروفون داده نشد. لطفاً در تنظیمات مرورگر اجازه دهید.', 'error');
+                } else {
+                    showToast('خطا در تشخیص صدا. لطفاً دوباره تلاش کنید.', 'error');
+                }
+            };
+
+            rec.onend = () => {
+                stopRecordingUI();
+                const val = document.getElementById('task-input').value.trim();
+                if (val) {
+                    showToast('متن با موفقیت از روی صدای شما ثبت شد!', 'success');
+                }
+            };
+
+            return rec;
+        }
+
+        function stopRecordingUI() {
+            isRecording = false;
+            const btn = document.getElementById('voice-btn');
+            btn.classList.remove('bg-rose-600', 'text-white', 'recording-pulse');
+            btn.classList.add('bg-indigo-100', 'text-indigo-600');
+            document.getElementById('voice-status').classList.add('hidden');
+        }
+
+        function toggleVoiceInput() {
+            if (!recognition) {
+                recognition = initSpeechRecognition();
+            }
+            if (!recognition) {
+                showToast('مرورگر شما از تبدیل گفتار به نوشتار پشتیبانی نمی‌کند. از کیبورد گوشی استفاده کنید.', 'error');
+                return;
+            }
+
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                document.getElementById('task-input').value = '';
+                try {
+                    recognition.start();
+                } catch (e) {
+                    recognition.stop();
+                }
+            }
+        }
+
+        // ================= سیستم نوتیفیکیشن یادآور =================
+        function updateNotifBadge() {
+            const badge = document.getElementById('notif-badge');
+            if ('Notification' in window && Notification.permission !== 'granted') {
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function requestNotificationPermission() {
+            if (!('Notification' in window)) {
+                showToast('مرورگر شما از نوتیفیکیشن پشتیبانی نمی‌کند.', 'error');
+                return;
+            }
+            Notification.requestPermission().then(permission => {
+                updateNotifBadge();
+                if (permission === 'granted') {
+                    showToast('نوتیفیکیشن‌های یادآور با موفقیت فعال شدند!', 'success');
+                    new Notification('SEO Flow', { body: 'یادآورهای هوشمند سئو فعال شد.' });
+                } else {
+                    showToast('اجازه ارسال نوتیفیکیشن داده نشد.', 'error');
+                }
+            });
+        }
+
+        function checkTaskReminders() {
+            const now = new Date();
+            const currentHour = String(now.getHours()).padStart(2, '0');
+            const currentMin = String(now.getMinutes()).padStart(2, '0');
+            const currentTimeStr = `${currentHour}:${currentMin}`;
+
+            appState.tasks.forEach(task => {
+                const taskWeek = task.week || 'current';
+                if (!task.completed && taskWeek === 'current' && task.day === TODAY_DAY && task.time === currentTimeStr && !task.notified) {
+                    task.notified = true;
+                    saveState();
+                    
+                    const proj = appState.projects.find(p => p.id === task.projectId);
+                    const projName = proj ? proj.name : 'عمومی';
+
+                    showToast(`⏰ یادآور (${projName}): ${task.title}`, 'info');
+
+                    if ('Notification' in window && Notification.permission === 'granted') {
+                        new Notification(`⏰ یادآور سئو | ${projName}`, {
+                            body: task.title
+                        });
+                    }
+                }
+            });
+        }
+
+        // ================= مدیریت تسک‌ها (CRUD) =================
+        function addTask() {
+            const input = document.getElementById('task-input');
+            const title = input.value.trim();
+            if (!title) {
+                showToast('لطفاً عنوان کار را بنویسید یا با میکروفون بگویید.', 'error');
+                return;
+            }
+
+            const projectId = document.getElementById('project-select').value;
+            const category = document.getElementById('category-select').value;
+            const week = document.getElementById('week-select').value;
+            const day = document.getElementById('day-select').value;
+            const time = document.getElementById('time-input').value;
+
+            const newTask = {
+                id: 't_' + Date.now(),
+                title,
+                projectId,
+                category,
+                week,
+                day,
+                time,
+                isGolden: false,
+                completed: false,
+                notified: false
+            };
+
+            appState.tasks.unshift(newTask);
+            saveState();
+            input.value = '';
+            document.getElementById('time-input').value = '';
+            
+            renderAll();
+            showToast(week === 'next' ? `کار برای ${day} هفته آینده ثبت شد.` : 'کار جدید به برنامه اضافه شد.', 'success');
+        }
+
+        function openEditTaskModal(id) {
+            const task = appState.tasks.find(t => t.id === id);
+            if (!task) return;
+
+            document.getElementById('edit-task-id').value = task.id;
+            document.getElementById('edit-task-title').value = task.title;
+            document.getElementById('edit-task-project').value = task.projectId;
+            document.getElementById('edit-task-category').value = task.category;
+            document.getElementById('edit-task-week').value = task.week || 'current';
+            document.getElementById('edit-task-day').value = task.day;
+            document.getElementById('edit-task-time').value = task.time || '';
+
+            document.getElementById('edit-task-modal').classList.remove('hidden');
+        }
+
+        function closeEditTaskModal() {
+            document.getElementById('edit-task-modal').classList.add('hidden');
+        }
+
+        function saveEditedTask() {
+            const id = document.getElementById('edit-task-id').value;
+            const task = appState.tasks.find(t => t.id === id);
+            if (!task) return;
+
+            const newTitle = document.getElementById('edit-task-title').value.trim();
+            if (!newTitle) {
+                showToast('عنوان کار نمی‌تواند خالی باشد.', 'error');
+                return;
+            }
+
+            const newTime = document.getElementById('edit-task-time').value;
+            if (newTime !== task.time) {
+                task.notified = false;
+            }
+
+            task.title = newTitle;
+            task.projectId = document.getElementById('edit-task-project').value;
+            task.category = document.getElementById('edit-task-category').value;
+            task.week = document.getElementById('edit-task-week').value;
+            task.day = document.getElementById('edit-task-day').value;
+            task.time = newTime;
+
+            saveState();
+            renderAll();
+            closeEditTaskModal();
+            showToast('کار با موفقیت ویرایش شد.', 'success');
+        }
+
+        function setWeeklyViewFilter(weekType) {
+            weeklyViewFilter = weekType;
+            const currentBtn = document.getElementById('week-tab-current');
+            const nextBtn = document.getElementById('week-tab-next');
+
+            if (weekType === 'current') {
+                currentBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition';
+                nextBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition';
+            } else {
+                nextBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition';
+                currentBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition';
+            }
+            renderAll();
+        }
+
+        function toggleTaskComplete(id) {
+            const task = appState.tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveState();
+                renderAll();
+            }
+        }
+
+        function toggleGoldenTask(id) {
+            const task = appState.tasks.find(t => t.id === id);
+            if (!task) return;
+
+            if (!task.isGolden) {
+                const currentGoldenCount = appState.tasks.filter(t => (t.week || 'current') === 'current' && t.day === TODAY_DAY && t.isGolden).length;
+                if (currentGoldenCount >= 3) {
+                    showToast('حداکثر ۳ کار طلایی برای امروز می‌توانید انتخاب کنید.', 'error');
+                    return;
+                }
+            }
+            task.isGolden = !task.isGolden;
+            saveState();
+            renderAll();
+        }
+
+        function deleteTask(id) {
+            appState.tasks = appState.tasks.filter(t => t.id !== id);
+            saveState();
+            renderAll();
+            showToast('کار حذف شد.', 'info');
+        }
+
+        function clearCompletedWeekly() {
+            appState.tasks = appState.tasks.filter(t => !t.completed);
+            saveState();
+            renderAll();
+            showToast('تمام کارهای انجام‌شده پاکسازی شدند.', 'success');
+        }
+
+        // ================= مدیریت پروژه‌ها / سایت‌ها =================
+        function saveProject() {
+            const editId = document.getElementById('edit-project-id').value;
+            const nameInput = document.getElementById('new-project-name');
+            const goalInput = document.getElementById('new-project-goal');
+            const name = nameInput.value.trim();
+            const goal = goalInput.value.trim() || 'بهبود رتبه و ترافیک ارگانیک';
+
+            if (!name) {
+                showToast('لطفاً نام سایت یا پروژه را وارد کنید.', 'error');
+                return;
+            }
+
+            if (editId) {
+                const proj = appState.projects.find(p => p.id === editId);
+                if (proj) {
+                    proj.name = name;
+                    proj.goal = goal;
+                    showToast('تغییرات سایت با موفقیت ذخیره شد.', 'success');
+                }
+                cancelEditProject();
+            } else {
+                const colors = ['indigo', 'emerald', 'amber', 'rose', 'cyan', 'purple'];
+                const randomColor = colors[appState.projects.length % colors.length];
+
+                appState.projects.push({
+                    id: 'p_' + Date.now(),
+                    name,
+                    goal,
+                    color: randomColor
+                });
+                nameInput.value = '';
+                goalInput.value = '';
+                showToast('سایت جدید به لیست پروژه‌ها اضافه شد.', 'success');
+            }
+
+            saveState();
+            populateProjectDropdowns();
+            renderAll();
+        }
+
+        function startEditProject(id) {
+            const proj = appState.projects.find(p => p.id === id);
+            if (!proj) return;
+
+            document.getElementById('edit-project-id').value = proj.id;
+            document.getElementById('new-project-name').value = proj.name;
+            document.getElementById('new-project-goal').value = proj.goal;
+            
+            document.getElementById('project-form-title').textContent = `ویرایش سایت: ${proj.name}`;
+            document.getElementById('save-project-btn').textContent = 'ذخیره تغییرات';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            document.getElementById('new-project-name').focus();
+        }
+
+        function cancelEditProject() {
+            document.getElementById('edit-project-id').value = '';
+            document.getElementById('new-project-name').value = '';
+            document.getElementById('new-project-goal').value = '';
+            
+            document.getElementById('project-form-title').textContent = 'افزودن سایت / پروژه جدید';
+            document.getElementById('save-project-btn').textContent = 'ثبت پروژه جدید';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+        }
+
+        function deleteProject(id) {
+            if (appState.projects.length <= 1) {
+                showToast('حداقل یک پروژه باید در سیستم باقی بماند.', 'error');
+                return;
+            }
+            if (document.getElementById('edit-project-id').value === id) {
+                cancelEditProject();
+            }
+            appState.projects = appState.projects.filter(p => p.id !== id);
+            saveState();
+            populateProjectDropdowns();
+            renderAll();
+            showToast('پروژه حذف شد.', 'info');
+        }
+
+        function populateProjectDropdowns() {
+            const select = document.getElementById('project-select');
+            const filter = document.getElementById('filter-project');
+            const editSelect = document.getElementById('edit-task-project');
+            
+            select.innerHTML = '';
+            filter.innerHTML = '<option value="all">همه سایت‌ها و بخش‌ها</option>';
+            if (editSelect) editSelect.innerHTML = '';
+
+            appState.projects.forEach(p => {
+                select.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+                filter.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+                if (editSelect) editSelect.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+            });
+        }
+
+        // ================= رندر کردن رابط کاربری =================
+        function getCategoryBadge(cat) {
+            const map = {
+                technical: { label: 'تکنیکال', cls: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300' },
+                content: { label: 'محتوا', cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' },
+                offpage: { label: 'لینک‌سازی', cls: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' },
+                analysis: { label: 'آنالیز', cls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' },
+                report: { label: 'گزارش سئو', cls: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300' },
+                proposal: { label: 'پروپوزال', cls: 'bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-900/40 dark:text-fuchsia-300' },
+                personal: { label: 'شخصی', cls: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300' },
+                meeting: { label: 'پیگیری', cls: 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300' }
+            };
+            const item = map[cat] || map.technical;
+            return `<span class="text-[11px] px-2 py-0.5 rounded-md font-medium ${item.cls}">${item.label}</span>`;
+        }
+
+        function createTaskHTML(task) {
+            const project = appState.projects.find(p => p.id === task.projectId);
+            const projectName = project ? project.name : 'عمومی';
+
+            return `
+                <div class="group bg-white dark:bg-slate-800 p-3.5 rounded-xl border ${task.completed ? 'border-slate-200/50 dark:border-slate-800 opacity-60' : 'border-slate-200 dark:border-slate-700 shadow-sm'} flex items-center justify-between gap-3 transition">
+                    <div class="flex items-start gap-3 flex-1 min-w-0">
+                        <button onclick="toggleTaskComplete('${task.id}')" class="mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition ${task.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600 hover:border-indigo-500'}">
+                            ${task.completed ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
+                        </button>
+                        
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium break-words ${task.completed ? 'line-through text-slate-400' : ''}">${task.title}</p>
+                            <div class="flex flex-wrap items-center gap-2 mt-1.5">
+                                <span class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-md">
+                                    <i class="fa-solid ${task.projectId === 'p_personal' ? 'fa-user' : 'fa-globe'} ml-1 text-[10px]"></i>${projectName}
+                                </span>
+                                ${getCategoryBadge(task.category)}
+                                ${task.time ? `<span class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1"><i class="fa-regular fa-clock"></i>${task.time}</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="openEditTaskModal('${task.id}')" class="p-2 rounded-lg text-slate-400 hover:text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition" title="ویرایش کار">
+                            <i class="fa-solid fa-pen text-xs"></i>
+                        </button>
+                        <button onclick="toggleGoldenTask('${task.id}')" class="p-2 rounded-lg transition ${task.isGolden ? 'text-amber-500 bg-amber-50 dark:bg-amber-950/40' : 'text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-700'}" title="انتخاب به عنوان کار طلایی">
+                            <i class="fa-${task.isGolden ? 'solid' : 'regular'} fa-star"></i>
+                        </button>
+                        <button onclick="deleteTask('${task.id}')" class="p-2 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="حذف">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAll() {
+            const filterProj = document.getElementById('filter-project').value;
+
+            // ۱. رندر کارهای امروز و ۳ کار طلایی (فقط کارهای این هفته)
+            const todayTasks = appState.tasks.filter(t => (t.week || 'current') === 'current' && t.day === TODAY_DAY && (filterProj === 'all' || t.projectId === filterProj));
+            const goldenTasks = todayTasks.filter(t => t.isGolden);
+            const regularTodayTasks = todayTasks.filter(t => !t.isGolden);
+
+            document.getElementById('golden-count').textContent = `${goldenTasks.length} از ۳`;
+
+            const goldenContainer = document.getElementById('golden-tasks-list');
+            if (goldenTasks.length === 0) {
+                goldenContainer.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 text-center py-3">هنوز کار طلایی انتخاب نکرده‌اید. روی آیکون ستاره (☆) کنار کارهای مهم کلیک کنید.</p>`;
+            } else {
+                goldenContainer.innerHTML = goldenTasks.map(createTaskHTML).join('');
+            }
+
+            const todayContainer = document.getElementById('today-tasks-list');
+            if (regularTodayTasks.length === 0 && goldenTasks.length === 0) {
+                todayContainer.innerHTML = `
+                    <div class="text-center py-10 bg-white dark:bg-slate-800/50 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+                        <i class="fa-solid fa-mug-hot text-3xl text-slate-300 dark:text-slate-600 mb-2"></i>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">برای امروز کاری ثبت نشده است.</p>
+                    </div>
+                `;
+            } else {
+                todayContainer.innerHTML = regularTodayTasks.map(createTaskHTML).join('');
+            }
+
+            // ۲. رندر نمای هفتگی (بر اساس فیلتر این هفته یا هفته آینده)
+            const weeklyGrid = document.getElementById('weekly-grid');
+            weeklyGrid.innerHTML = DAYS_OF_WEEK.map(day => {
+                const dayTasks = appState.tasks.filter(t => (t.week || 'current') === weeklyViewFilter && t.day === day);
+                const isToday = weeklyViewFilter === 'current' && day === TODAY_DAY;
+                const isBuffer = day === 'پنج‌شنبه';
+
+                return `
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border ${isToday ? 'border-indigo-500 ring-2 ring-indigo-500/20' : 'border-slate-200 dark:border-slate-700'} flex flex-col">
+                        <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100 dark:border-slate-700">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-sm ${isToday ? 'text-indigo-600 dark:text-indigo-400' : ''}">${day}</span>
+                                ${isToday ? '<span class="text-[10px] bg-indigo-600 text-white px-2 py-0.5 rounded-full">امروز</span>' : ''}
+                                ${weeklyViewFilter === 'next' ? '<span class="text-[10px] bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300 px-2 py-0.5 rounded-full">هفته آینده</span>' : ''}
+                                ${isBuffer ? '<span class="text-[10px] bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 px-2 py-0.5 rounded-full">روز بافر</span>' : ''}
+                            </div>
+                            <span class="text-xs text-slate-400">${dayTasks.length} کار</span>
+                        </div>
+                        <div class="space-y-2 flex-1">
+                            ${dayTasks.length === 0 
+                                ? '<p class="text-xs text-slate-400 text-center py-6">برنامه‌ای ثبت نشده</p>' 
+                                : dayTasks.map(t => `
+                                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between gap-2 text-xs">
+                                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                                            <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTaskComplete('${t.id}')" class="rounded text-indigo-600 shrink-0">
+                                            <span class="truncate ${t.completed ? 'line-through text-slate-400' : ''}">${t.title}</span>
+                                        </div>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            ${t.time ? `<span class="text-[10px] text-slate-400">${t.time}</span>` : ''}
+                                            <button onclick="openEditTaskModal('${t.id}')" class="text-slate-400 hover:text-indigo-500 p-1 rounded transition" title="ویرایش">
+                                                <i class="fa-solid fa-pen text-[11px]"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // ۳. رندر لیست سایت‌ها و پروژه‌ها
+            const projectsList = document.getElementById('projects-list');
+            projectsList.innerHTML = appState.projects.map(p => {
+                const projTasks = appState.tasks.filter(t => t.projectId === p.id);
+                const doneCount = projTasks.filter(t => t.completed).length;
+                const progress = projTasks.length ? Math.round((doneCount / projTasks.length) * 100) : 0;
+
+                return `
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <h3 class="font-bold text-base flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-indigo-500"></span>
+                                    ${p.name}
+                                </h3>
+                                <div class="flex items-center gap-1">
+                                    <button onclick="startEditProject('${p.id}')" class="text-slate-400 hover:text-indigo-500 text-xs p-1.5 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition" title="ویرایش نام و هدف">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                    <button onclick="deleteProject('${p.id}')" class="text-slate-400 hover:text-rose-500 text-xs p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" title="حذف پروژه">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">🎯 هدف: ${p.goal}</p>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="text-slate-500">پیشرفت کارهای ثبت‌شده</span>
+                                <span class="font-bold text-indigo-600 dark:text-indigo-400">${doneCount} از ${projTasks.length} (${progress}٪)</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                                <div class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: ${progress}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderRoutines() {
+            const container = document.getElementById('routines-container');
+            container.innerHTML = SEO_ROUTINES.map((r, index) => `
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+                    <div class="space-y-1">
+                        <p class="text-xs sm:text-sm font-medium">${r.title}</p>
+                        ${getCategoryBadge(r.category)}
+                    </div>
+                    <button onclick="addRoutineToToday(${index})" class="shrink-0 text-xs bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-lg font-medium transition">
+                        + افزودن به امروز
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function addRoutineToToday(index) {
+            const routine = SEO_ROUTINES[index];
+            const defaultProject = appState.projects[0]?.id || 'p1';
+            
+            appState.tasks.unshift({
+                id: 't_' + Date.now(),
+                title: routine.title,
+                projectId: defaultProject,
+                category: routine.category,
+                week: 'current',
+                day: TODAY_DAY,
+                time: '',
+                isGolden: false,
+                completed: false,
+                notified: false
+            });
+            saveState();
+            renderAll();
+            showToast('روتین سئو به لیست امروز اضافه شد.', 'success');
+        }
+
+        // ================= جابه‌جایی بین تب‌ها و تم =================
+        function switchTab(tabName) {
+            ['today', 'weekly', 'projects', 'routines'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                btn.classList.add('bg-white', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+            });
+
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.remove('bg-white', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+            activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+        }
+
+        // اتصال توابع به window برای کارکرد صحیح در اسکریپت ماژولار
+        window.toggleVoiceInput = toggleVoiceInput;
+        window.requestNotificationPermission = requestNotificationPermission;
+        window.addTask = addTask;
+        window.openEditTaskModal = openEditTaskModal;
+        window.closeEditTaskModal = closeEditTaskModal;
+        window.saveEditedTask = saveEditedTask;
+        window.setWeeklyViewFilter = setWeeklyViewFilter;
+        window.toggleTaskComplete = toggleTaskComplete;
+        window.toggleGoldenTask = toggleGoldenTask;
+        window.deleteTask = deleteTask;
+        window.clearCompletedWeekly = clearCompletedWeekly;
+        window.saveProject = saveProject;
+        window.startEditProject = startEditProject;
+        window.cancelEditProject = cancelEditProject;
+        window.deleteProject = deleteProject;
+        window.renderAll = renderAll;
+        window.addRoutineToToday = addRoutineToToday;
+        window.switchTab = switchTab;
+        window.toggleTheme = toggleTheme;
+    </script>
+</body>
+</html>
